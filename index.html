@@ -616,8 +616,16 @@
                         resultAlert.innerHTML = `<i class="fa-solid fa-circle-xmark me-2"></i><strong>KHÔNG THỂ ĐIỂM DANH!</strong><br>${resJson.message}`; 
                     } 
                 } else {
+                    const driveUrl = (resJson.redirectUrl || (venueConfig && venueConfig.LinkTaiLieu) || "").trim();
                     resultAlert.className = "alert alert-danger text-start";
-                    resultAlert.innerHTML = `<i class="fa-solid fa-circle-xmark me-2"></i><strong>KHÔNG THỂ ĐIỂM DANH!</strong><br>${resJson.message}`;
+                    resultAlert.innerHTML = `
+                        <i class="fa-solid fa-circle-xmark me-2"></i><strong>KHÔNG THỂ ĐIỂM DANH!</strong><br>${resJson.message}
+                        <div class="mt-2">
+                            <a href="${driveUrl}" class="btn btn-success btn-sm w-100 fw-bold">
+                                <i class="fa-brands fa-google-drive me-1"></i> Xem lại tài liệu hội nghị
+                            </a>
+                        </div>
+                    `;
                 }
             } catch (err) { 
                 resultAlert.classList.remove('d-none'); 
