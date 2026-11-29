@@ -494,7 +494,7 @@
 
                 if (json.status === "success") {
                     venueConfig = json.data;
-                    document.getElementById('meetingTitle').textContent = venueConfig.TenCuocHop;
+                    document.getElementById('meetingTitle').textContent = venueConfig.TenCuocHop.toUpperCase();
                     
                     if (venueConfig.TrangThai === "OPEN") {
                         document.getElementById('activeFormArea').classList.remove('d-none');
@@ -542,7 +542,7 @@
 
             const payload = {
                 action: "checkin",
-                type: document.querySelector('input[name="checkType"]:checked').value,
+                type: checkType,
                 title: document.getElementById('title').value,
                 name: document.getElementById('name').value.trim(),
                 deviceId: currentDeviceId,
@@ -563,7 +563,8 @@
                     try {
                         localStorage.setItem(`checked_${venueConfig.MaCuocHop}_${checkType}`, JSON.stringify({
                             name: payload.name,
-                            time: new Date().toLocaleTimeString('vi-VN')
+                            time: new Date().toLocaleTimeString('vi-VN'),
+                            LinkTaiLieu: resJson.redirectUrl
                         }));
                     } catch (e) {}
                     
