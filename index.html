@@ -495,9 +495,29 @@
                 if (json.status === "success") {
                     venueConfig = json.data;
                     document.getElementById('meetingTitle').textContent = venueConfig.TenCuocHop;
-
+                    
                     if (venueConfig.TrangThai === "OPEN") {
                         document.getElementById('activeFormArea').classList.remove('d-none');
+                        try {
+                            const checkType = document.querySelector('input[name="checkType"]:checked').value;
+                            const alreadyIn = localStorage.getItem(`checked_${venueConfig.MaCuocHop}_${checkType}`);
+                            // check aldready checkin
+                            if (alreadyIn && venueConfig.LinkTaiLieu) {
+                                const info = JSON.parse(alreadyIn);
+                                const resultAlert = document.getElementById('resultAlert');
+                                resultAlert.classList.remove('d-none');
+                                resultAlert.className = "alert alert-success text-start small";
+                                resultAlert.innerHTML = `
+                                    <i class="fa-solid fa-circle-check me-1"></i> Thiết bị này đã điểm danh <strong>VÀO</strong> cho đồng chí <strong>${info.name}</strong> lúc ${info.time}.
+                                    <div class="mt-2">
+                                        <a href="${venueConfig.LinkTaiLieu}" class="btn btn-success btn-sm w-100 fw-bold">
+                                            <i class="fa-brands fa-google-drive me-1"></i> Mở lại thư mục tài liệu
+                                        </a>
+                                    </div>
+                                `;
+                            }
+                        } catch (e) {}
+                        
                         requestUserLocation();
                     } else {
                         document.getElementById('closedBanner').classList.remove('d-none');
@@ -539,6 +559,14 @@
 
                 resultAlert.classList.remove('d-none');
                 if (resJson.status === "success") {
+                    // save success status
+                    try {
+                        localStorage.setItem(`checked_${venueConfig.MaCuocHop}_${checkType}`, JSON.stringify({
+                            name: payload.name,
+                            time: new Date().toLocaleTimeString('vi-VN')
+                        }));
+                    } catch (e) {}
+                    
                     const driveUrl = (resJson.redirectUrl || (venueConfig && venueConfig.LinkTaiLieu) || "").trim();
                     resultAlert.className = "alert alert-success text-start";
                     document.getElementById('name').value = "";
@@ -583,18 +611,16 @@
                     
                     // resultAlert.innerHTML = `<i class="fa-solid fa-circle-check me-2"></i><strong>THÀNH CÔNG!</strong><br>${resJson.message}`;
                     
-                } else {
-                    resultAlert.className = "alert alert-danger text-start";
-                    resultAlert.innerHTML = `<i class="fa-solid fa-circle-xmark me-2"></i><strong>KHÔNG THỂ ĐIỂM DANH!</strong><br>${resJson.message}`; 
-                } 
-            }
-            }
-            catch (err) { 
+                    } else {
+                        resultAlert.className = "alert alert-danger text-start";
+                        resultAlert.innerHTML = `<i class="fa-solid fa-circle-xmark me-2"></i><strong>KHÔNG THỂ ĐIỂM DANH!</strong><br>${resJson.message}`; 
+                    } 
+                }
+            } catch (err) { 
                 resultAlert.classList.remove('d-none'); 
                 resultAlert.className = "alert alert-danger"; 
                 resultAlert.textContent = "Lỗi kết nối mạng. Vui lòng thử lại!"; 
-            } 
-            finally { 
+            } finally { 
                 submitBtn.disabled = false; 
                 btnContent.innerHTML = '<i class="fa-solid fa-check-circle me-2"></i>Xác nhận điểm danh'; 
             } });  
