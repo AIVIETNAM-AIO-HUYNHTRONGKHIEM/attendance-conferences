@@ -502,7 +502,7 @@
                             const checkType = document.querySelector('input[name="checkType"]:checked').value;
                             const alreadyIn = localStorage.getItem(`checked_${venueConfig.MaCuocHop}_${checkType}`);
                             // check aldready checkin
-                            if (alreadyIn && venueConfig.LinkTaiLieu) {
+                            if (alreadyIn) {
                                 const info = JSON.parse(alreadyIn);
                                 const resultAlert = document.getElementById('resultAlert');
                                 resultAlert.classList.remove('d-none');
@@ -510,7 +510,7 @@
                                 resultAlert.innerHTML = `
                                     <i class="fa-solid fa-circle-check me-1"></i> Thiết bị này đã điểm danh <strong>VÀO</strong> cho đồng chí <strong>${info.name}</strong> lúc ${info.time}.
                                     <div class="mt-2">
-                                        <a href="${venueConfig.LinkTaiLieu}" class="btn btn-success btn-sm w-100 fw-bold">
+                                        <a href="${info.redirectUrl}" class="btn btn-success btn-sm w-100 fw-bold">
                                             <i class="fa-brands fa-google-drive me-1"></i> Mở lại thư mục tài liệu
                                         </a>
                                     </div>
@@ -564,11 +564,11 @@
                         localStorage.setItem(`checked_${venueConfig.MaCuocHop}_${checkType}`, JSON.stringify({
                             name: payload.name,
                             time: new Date().toLocaleTimeString('vi-VN'),
-                            LinkTaiLieu: resJson.redirectUrl
+                            redirectUrl: resJson.redirectUrl
                         }));
                     } catch (e) {}
                     
-                    const driveUrl = (resJson.redirectUrl || (venueConfig && venueConfig.LinkTaiLieu) || "").trim();
+                    const driveUrl = (resJson.redirectUrl || "https://xuanphuoc.daklak.gov.vn/").trim();
                     resultAlert.className = "alert alert-success text-start";
                     document.getElementById('name').value = "";
 
@@ -617,7 +617,12 @@
                         resultAlert.innerHTML = `<i class="fa-solid fa-circle-xmark me-2"></i><strong>KHÔNG THỂ ĐIỂM DANH!</strong><br>${resJson.message}`; 
                     } 
                 } else {
-                    const driveUrl = (resJson.redirectUrl || (venueConfig && venueConfig.LinkTaiLieu) || "").trim();
+                    // check aldready checkin
+                    const alreadyIn = localStorage.getItem(`checked_${venueConfig.MaCuocHop}_${checkType}`);
+                    const info = JSON.parse(alreadyIn);
+                    redirectUrl = info.redirectUrl
+                    const driveUrl = (redirectUrl || "https://xuanphuoc.daklak.gov.vn/").trim();
+                    
                     resultAlert.className = "alert alert-danger text-start";
                     resultAlert.innerHTML = `
                         <i class="fa-solid fa-circle-xmark me-2"></i><strong>KHÔNG THỂ ĐIỂM DANH!</strong><br>${resJson.message}
