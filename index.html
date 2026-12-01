@@ -209,14 +209,14 @@
                                             <option value="Phó Bí thư Đảng ủy xã">Phó Bí thư Đảng ủy xã</option>
                                         </optgroup>
                                         <optgroup label="Thành viên cấp ủy xã">
-                                            <option value="Ủy viên Ban Thường vụ Đảng ủy xã">Ủy viên Ban Thường vụ Đảng ủy xã</option>
                                             <option value="Ủy viên Ban Chấp hành Đảng bộ xã">Ủy viên Ban Chấp hành Đảng bộ xã</option>
+                                            <option value="Ủy viên Ban Thường vụ Đảng ủy xã">Ủy viên Ban Thường vụ Đảng ủy xã</option> 
                                         </optgroup>
                                         <optgroup label="Ủy ban Kiểm tra Đảng ủy xã">
                                             <option value="Chủ nhiệm Ủy ban Kiểm tra Đảng ủy xã">Chủ nhiệm Ủy ban Kiểm tra Đảng ủy xã</option>
                                             <option value="Phó Chủ nhiệm Ủy ban Kiểm tra Đảng ủy xã">Phó Chủ nhiệm Ủy ban Kiểm tra Đảng ủy xã</option>
-                                            <option value="Ủy viên Ủy ban Kiểm tra Đảng ủy xã">Ủy viên Ủy ban Kiểm tra Đảng ủy xã</option>
                                             <option value="Chuyên viên Cơ quan Ủy ban Kiểm tra Đảng ủy xã">Chuyên viên Cơ quan Ủy ban Kiểm tra Đảng ủy xã</option>
+                                            <!-- <option value="Ủy viên Ủy ban Kiểm tra Đảng ủy xã">Ủy viên Ủy ban Kiểm tra Đảng ủy xã</option> -->
                                         </optgroup>
                                         <optgroup label="Ban Xây dựng Đảng">
                                             <option value="Trưởng Ban Xây dựng Đảng">Trưởng Ban Xây dựng Đảng</option>
@@ -270,8 +270,8 @@
                                         <optgroup label="Cấp ủy đảng bộ cơ sở">
                                             <option value="Bí thư Đảng ủy cơ sở">Bí thư Đảng ủy cơ sở</option>
                                             <option value="Phó Bí thư Đảng ủy cơ sở">Phó Bí thư Đảng ủy cơ sở</option>
-                                            <option value="Ủy viên Ban Thường vụ Đảng ủy cơ sở">Ủy viên Ban Thường vụ Đảng ủy cơ sở</option>
                                             <option value="Ủy viên Ban Chấp hành Đảng bộ cơ sở">Ủy viên Ban Chấp hành Đảng bộ cơ sở</option>
+                                            <option value="Ủy viên Ban Thường vụ Đảng ủy cơ sở">Ủy viên Ban Thường vụ Đảng ủy cơ sở</option>
                                         </optgroup>
                                         <optgroup label="Chi bộ">
                                             <option value="Bí thư Chi bộ">Bí thư Chi bộ</option>
@@ -318,7 +318,9 @@
         // DÁN ĐƯỜNG DẪN WEB APP GOOGLE APPS SCRIPT CỦA BẠN VÀO DÒNG DƯỚI ĐÂY:
         // const GAS_URL = "https://script.google.com/macros/s/AKfycbyDK7CZJjYPYn8aE1-A66hddRtgoR6z_d8dzeQ53h6WkuBzd3PZAkV49ZT5Kh5aCDJcPg/exec";
         // const GAS_URL = "https://script.google.com/macros/s/AKfycbxGkpxtkdN7w7IaI0Jd0KrdOboQxOjzq3gLCq7exkMzIXYMhWjM6LlkNBjyuOhvdBH6xw/exec";
-        const GAS_URL = "https://script.google.com/macros/s/AKfycbx-inyPhNev6IwoV45bHM9h4S-4Crwc344SveALAKdVV1yrLxPSc09coT9TifGcneTDvQ/exec";
+        // const GAS_URL = "https://script.google.com/macros/s/AKfycbx-inyPhNev6IwoV45bHM9h4S-4Crwc344SveALAKdVV1yrLxPSc09coT9TifGcneTDvQ/exec";
+        // v4
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbxTFQnxk8o0iTLTXBj7GSGepbIPPAHLbOyqwDIRxX1bejkYe5KGIJAIDd_maSgUBKoUbg/exec";
         // =========================================================================
 
         let venueConfig = null;
@@ -328,10 +330,22 @@
         // 1. Tạo mã định danh thiết bị chống điểm danh 2 lần (Hardware + Canvas Fingerprint)
         function generateDeviceFingerprint() {
             // let canvasData = "no-canvas";
+            const STORAGE_KEY = "duxp_device_id_v3";
+            // 1. Ưu tiên nhận mã MAC/LAN thật nếu đi qua trạm định danh nội bộ 192.168.1.208
+            const urlParams = new URLSearchParams(window.location.search);
+            const lanId = urlParams.get("device_id");
+            if (lanId && (lanId.startsWith("MAC-") || lanId.startsWith("LAN-"))) {
+                try {
+                    localStorage.setItem(STORAGE_KEY, lanId);
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                } catch (e) {}
+                return lanId;
+            }
+            
             // 1. Ưu tiên đọc lại mã đã lưu (dùng key v2 để tự động bỏ qua mã cũ bị lệch trước đó)
             try {
                 const storedId = localStorage.getItem("duxp_device_id_v3");
-                if (storedId && storedId.startsWith("DEV-")) {
+                if (storedId && (storedId.startsWith("DEV-") || storedId.startsWith("MAC-") || storedId.startsWith("LAN-"))) {
                     return storedId;
                 }
                 const cookieMatch = document.cookie.match(/(?:^|;\s*)duxp_device_id_v3=(DEV-[A-F0-9]{8}-[A-F0-9]{6})/);
