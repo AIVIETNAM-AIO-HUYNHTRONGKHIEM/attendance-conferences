@@ -334,7 +334,7 @@
                 if (storedId && storedId.startsWith("DEV-")) {
                     return storedId;
                 }
-                const cookieMatch = document.cookie.match(/(?:^|;\s*)duxp_device_id_v3=(DEV-[A-F0-9]+-[A-F0-9]{6})/);
+                const cookieMatch = document.cookie.match(/(?:^|;\s*)duxp_device_id_v3=(DEV-[A-F0-9]{8}-[A-F0-9]{6})/);
                 if (cookieMatch) {
                     localStorage.setItem("duxp_device_id_v3", cookieMatch[1]);
                     return cookieMatch[1];
@@ -418,7 +418,7 @@
                 randPart = Math.floor(Math.random() * 0xFFFFFF).toString(16).toUpperCase().padStart(6, '0');
             }
             
-            const hardwareId = "DEV-" + Math.abs(hash).toString(16).toUpperCase().padStart(8, '0') + randPart;
+            const hardwareId = "DEV-" + Math.abs(hash).toString(16).toUpperCase().padStart(8, '0') + "-" + randPart;
             // Kết hợp lưu trữ localStorage để tăng độ bền vững
             // try {
             //     let savedId = localStorage.getItem("duxp_device_id");
