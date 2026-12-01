@@ -330,13 +330,13 @@
             // let canvasData = "no-canvas";
             // 1. Ưu tiên đọc lại mã đã lưu (dùng key v2 để tự động bỏ qua mã cũ bị lệch trước đó)
             try {
-                const storedId = localStorage.getItem("duxp_device_id_v2");
+                const storedId = localStorage.getItem("duxp_device_id_v3");
                 if (storedId && storedId.startsWith("DEV-")) {
                     return storedId;
                 }
-                const cookieMatch = document.cookie.match(/(?:^|;\s*)duxp_device_id_v2=(DEV-[A-F0-9]+)/);
+                const cookieMatch = document.cookie.match(/(?:^|;\s*)duxp_device_id_v3=(DEV-[A-F0-9]{8}-[A-F0-9]{6})/);
                 if (cookieMatch) {
-                    localStorage.setItem("duxp_device_id_v2", cookieMatch[1]);
+                    localStorage.setItem("duxp_device_id_v3", cookieMatch[1]);
                     return cookieMatch[1];
                 }
             } catch (e) {
@@ -407,7 +407,18 @@
             }
             // const hexHash = Math.abs(hash).toString(16).toUpperCase().padStart(8, '0');
             // const fallbackId = "DEV-" + Math.abs(hash).toString(16).toUpperCase().padStart(8, '0');
-            const hardwareId = "DEV-" + Math.abs(hash).toString(16).toUpperCase().padStart(8, '0');
+
+            // 4. Tạo 6 ký tự ngẫu nhiên riêng biệt (phân biệt 2 máy giống hệt nhau)
+            let randPart = "";
+            if (window.crypto && window.crypto.getRandomValues) {
+                const randomBytes = new Uint8Array(3);
+                window.crypto.getRandomValues(randomBytes);
+                randPart = Array.from(randomBytes, b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+            } else {
+                randPart = Math.floor(Math.random() * 0xFFFFFF).toString(16).toUpperCase().padStart(6, '0');
+            }
+            
+            const hardwareId = "DEV-" + Math.abs(hash).toString(16).toUpperCase().padStart(8, '0') + "-" + randPart;
             // Kết hợp lưu trữ localStorage để tăng độ bền vững
             // try {
             //     let savedId = localStorage.getItem("duxp_device_id");
@@ -422,11 +433,11 @@
 
             // Lưu đồng thời vào localStorage và Cookie để giữ nguyên mã trong cùng trình duyệt
             try {
-                localStorage.setItem("duxp_device_id_v2", hardwareId);
-                document.cookie = `duxp_device_id_v2=${hardwareId}; max-age=31536000; path=/; SameSite=Lax`;
+                localStorage.setItem("duxp_device_id_v3", hardwareId);
+                document.cookie = `duxp_device_id_v3=${hardwareId}; max-age=31536000; path=/; SameSite=Lax`;
             } catch (e) {
                 try {
-                    sessionStorage.setItem("duxp_device_id_v2", hardwareId);
+                    sessionStorage.setItem("duxp_device_id_v3", hardwareId);
                 } catch (err) {
                 // Mọi bộ nhớ trình duyệt đều bị khóa -> vẫn trả về hardwareId đã băm ở bước 2
                 }
