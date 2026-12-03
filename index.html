@@ -33,6 +33,9 @@
             z-index: 0;
             pointer-events: none;
         }
+        body::after {
+            content: none;
+        }
 
         .container { position: relative; z-index: 2; }
 
@@ -129,6 +132,26 @@
             15% { opacity: 0.9; }
             50% { transform: translateX(25px) rotate(8deg); }
             100% { top: 110%; transform: translateX(-25px) rotate(-12deg); opacity: 0; }
+        }
+        /* Hien thi tren dien thoai */
+        @media (max-width: 768px) {
+            body::before {
+                aspect-ratio: 415.5 / 352;
+                background-size: 200% 100%;
+                background-position: left center;
+                margin-bottom: 10px; /* Khoang cach giua 2 tam */
+            }
+
+            body::after {
+                content: "";
+                display: block;
+                width: 100%;
+                aspect-ratio: 415.5 / 352;
+                background-image: url('https://raw.githubusercontent.com/khiemht-du-xp/attendance-conferences/refs/heads/main/statics/phuxuan-lake.png');
+                background-size: 200% 100%;
+                background-position: right center;
+                background-repeat: no-repeat;
+            }
         }
     </style>
 </head>
